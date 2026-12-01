@@ -709,7 +709,7 @@ class Alert:
 
     def xmatch_gaia_dr3(
         self,
-        columns: list[str],
+        columns: list[str] | None = None,
         radius_arcsec: float = 5.0,
         n_max: int = 3,
     ) -> "pd.DataFrame":
