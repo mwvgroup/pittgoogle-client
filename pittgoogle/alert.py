@@ -727,7 +727,8 @@ class Alert:
             columns (list[str]):
                 Gaia DR3 columns to return, e.g., ``["parallax", "phot_g_mean_mag"]``. ``source_id``,
                 ``ra``, and ``dec`` are always included. Only these columns are read from the catalog,
-                so request only what you need.
+                so request only what you need. The list of available columns can be found on:
+                https://irsa.ipac.caltech.edu/data/Gaia/dr3/gaia_dr3_source_colDescriptions.html
             radius (float, optional):
                 Match radius in arcseconds. Defaults to 5.
             n_max (int, optional):
