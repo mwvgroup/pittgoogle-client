@@ -710,7 +710,7 @@ class Alert:
     def xmatch_gaia_dr3(
         self,
         columns: list[str],
-        radius: float = 5.0,
+        radius_arcsec: float = 5.0,
         n_max: int = 3,
     ) -> "pd.DataFrame":
         """Cross match this alert's position against the Gaia DR3 Source Catalog.
