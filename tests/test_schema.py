@@ -1,5 +1,6 @@
 # -*- coding: UTF-8 -*-
 """Unit tests for the registry module."""
+
 import json
 
 import numpy as np
@@ -76,6 +77,22 @@ class TestCleanForJson:
 
     def test_clean_for_json_nan(self):
         assert pittgoogle.schema.Serializers._clean_for_json(np.nan) is None
+
+    def test_serialize_numpy_scalars(self):
+        alert = {
+            "id": np.int64(2**53 + 1),
+            "measurements": [np.uint32(7), np.float32(1.25), {"valid": np.bool_(True)}],
+            "missing": [np.float32(np.nan), np.float64(np.inf), np.float32(-np.inf)],
+        }
+        decoded = json.loads(pittgoogle.schema.Serializers.serialize_json(alert))
+        assert decoded["id"] == 2**53 + 1
+        assert decoded["measurements"][:2] == [7, 1.25]
+        assert decoded["measurements"][2]["valid"] is True
+        assert decoded["missing"] == [None, None, None]
+
+    def test_numpy_timedelta_is_not_an_integer_measurement(self):
+        with pytest.raises(TypeError):
+            pittgoogle.schema.Serializers.serialize_json({"duration": np.timedelta64(1, "ns")})
 
     def test_clean_for_json_bytes(self):
         assert pittgoogle.schema.Serializers._clean_for_json(b"test") == "dGVzdA=="

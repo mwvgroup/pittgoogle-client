@@ -194,32 +194,48 @@ class Serializers:
 
     @staticmethod
     def _clean_for_json(
-        value: str | int | float | bytes | list | dict | None,
+        value: (
+            str
+            | int
+            | float
+            | bytes
+            | datetime.datetime
+            | np.integer
+            | np.floating
+            | np.bool_
+            | list
+            | dict
+            | None
+        ),
     ) -> str | int | float | list | dict | None:
         """Coerce `value` to a format suitable for json serialization.
 
         Args:
-            value (str, int, float, bytes, list, dict, or None):
-                The value to be cleaned. str, int, float (except NaN), and None types are
-                returned unchanged. `None` is returned if `value` is consistent with NaN.
-                bytes types are returned as base64-encoded strings. If list or dict, this
-                method will be called recursively on each element/item.
+            value:
+                NumPy integer, floating-point and boolean scalars are converted to
+                Python scalars. Non-finite floats become None, bytes become base64
+                strings and datetimes become timestamps. Lists and dictionaries
+                are cleaned recursively.
 
         Returns:
             str, int, float, list, dict, or None:
-                `value` with NaN replaced by None. Replacement is recursive if `value` is a list or dict.
+                The JSON-compatible value.
 
         Raises:
             TypeError:
-                If `value` is not a str, int, float, bytes, list, or dict.
+                If a value has an unsupported type.
         """
         # Return value suitable for json serialization.
         if isinstance(value, (str, int, types.NoneType)):
             return value
-        if isinstance(value, float):
-            if math.isnan(value) or math.isinf(value):
-                return None
-            return value
+        if isinstance(value, np.bool_):
+            return bool(value)
+        # timedelta64 inherits from integer, but its units would be lost.
+        if isinstance(value, np.integer) and not isinstance(value, np.timedelta64):
+            return int(value)
+        if isinstance(value, (float, np.floating)):
+            value = float(value)
+            return value if math.isfinite(value) else None
         if isinstance(value, bytes):
             return base64.b64encode(value).decode("utf-8")
         if isinstance(value, datetime.datetime):
